@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Expense Tracker</title>
+    <link href="C:\Users\user\Desktop\Personal Expense Tracker\vendor\bootstrap\css\bootstrap.css" rel="stylesheet">
+    <link href="C:\Users\user\Desktop\Personal Expense Tracker\vendor\bootstrap-icons-1.13.1\fonts\bootstrap-icons.woff" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-light bg-light">
+        <div class="container-fluid">
+            <a href="#" class="navbar-brand">
+                <image src="c:\Users\user\Desktop\Personal Expense Tracker\assets\images\pay.png" class="img-fluid" alt="logo" width="35"></image>          
+            </a>
+            <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar">
+                <li class="bi bi-list"></li>
+            </button>  
+            <div class="collapse navbar-collapse" id="navbar">
+                <div class="navbar-nav ms-auto">
+                    Home
+                </div>
+            </div>
+        </div>
+    </nav>
+    <div class="container mt-5">
+        <div class="float-start">
+            <button type="button" class="btn btn-outline-primary" onclick="showExpenseModal()">Add Expense</button>
+        </div>
+        <div class="float-end">
+            <label class="text-success"><b>Total Spent :</b></label>
+            <b><span id="totalSpent"></span></b>
+        </div>
+    </div>
+    <div class="container py-5 px-5">
+
+        <div class="d-flex justify-content-center">
+            <div class="col-sm-12 col-md-12 col-lg-12">
+                <div class="card">
+                    <div class="card-body">
+                        <table class="table">
+                            <thead class="text-center">
+                                <th>#</th>
+                                <th>Description</th>
+                                <th>Date</th>
+                                <th>Spent Amount</th>
+                                <th>*</th>
+                            </thead>
+                            <tbody class="text-center" id="expenseTableBody">
+
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="addExpenseModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="addExpenseModal" aria-hidden="true">
+        <form id="addExpenseForm">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="addExpenseModalLable">Add Expense</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-1">
+                            <label for="addExpenseDescription" class="form-label">Description</label>
+                            <textarea class="form-control" id="addExpenseDescription" name="description" rows="3" placeholder="Add your Expense Description"></textarea>
+                        </div>
+                        <div class="mb-1">
+                            <label for="addExpenseExpenditureDate" class="form-label">Expenditure Date</label>
+                            <input type="date" class="form-control" id="addExpenseExpenditureDate" name="date" placeholder="Add your spent Amount Description">
+                        </div>
+                        <div class="mb-1">
+                            <label for="addExpenseSpentAmount" class="form-label">Spent Amount</label>
+                            <input type="number" class="form-control" id="addExpenseSpentAmount" name="spent" placeholder="Add your spent Amount Description">
+                        </div>
+                        <div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                <button type="button" class="btn btn-primary" onclick="saveExpense()">Add Expense</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+    <script src="C:\Users\user\Desktop\Personal Expense Tracker\vendor\jquery\jquery.js"></script>
+    <script src="C:\Users\user\Desktop\Personal Expense Tracker\vendor\popper\popper.js"></script>
+    <script src="C:\Users\user\Desktop\Personal Expense Tracker\vendor\bootstrap\js\bootstrap.js"></script>
+    <script>
+    document.addEventListener("DOMContentLoaded", function () {
+    createTableFromJSON();
+    getTotalExpenditure();
+});
+</script>
+    <script>
+        getTotalExpenditure()
+        createTableFromJSON()
+        function showExpenseModal() {
+        $("#addExpenseForm")[0].reset(); 
+        $("#addExpenseModal").modal('show');
+        }
+
+        function saveExpense() {
+    var dataArr = $("#addExpenseForm").serializeArray();
+    var expenseObject = {};
+    var storageObjectArr = [];
+    var storageObject = localStorage.getItem("expenseStorage");
+
+    for (var i in dataArr) {
+        var name = dataArr[i]['name'];
+        var value = dataArr[i]['value'];
+        expenseObject[name] = value;
+    }
+
+    if (!expenseObject.description || !expenseObject.date || !expenseObject.spent) {
+        alert("Please fill in all fields.");
+        return;
+    }
+
+    if (storageObject != null && storageObject !== undefined && storageObject !== '') {
+        storageObjectArr = JSON.parse(storageObject);
+    }
+
+    
+    storageObjectArr.push(expenseObject);
+    localStorage.setItem("expenseStorage", JSON.stringify(storageObjectArr));
+    $("#addExpenseModal").modal('hide');
+
+    setTimeout(function () {
+        createTableFromJSON();
+        getTotalExpenditure();
+        $("#addExpenseForm")[0].reset();
+    }, 300); 
+}
+
+        function createTableFromJSON() {
+    var storageObject = localStorage.getItem('expenseStorage');
+    var storageObjectArr = storageObject ? JSON.parse(storageObject) : [];
+    var html = "";
+
+    if (storageObjectArr.length > 0) {
+        for (let i in storageObjectArr) {
+            var date = new Date(storageObjectArr[i]['date']);
+            date = date.toISOString().split('T')[0];
+
+            html += '<tr>'
+                  + '<td>' + (parseInt(i) + 1) + '</td>'
+                  + '<td>' + storageObjectArr[i]['description'] + '</td>'
+                  + '<td>' + date + '</td>'
+                  + '<td>' + storageObjectArr[i]['spent'] + '</td>'
+                  + '<td><button class="btn btn-sm btn-danger" onclick="deleteExpense(' + i + ')">Delete</button></td>'
+                  + '</tr>';
+        }
+    } else {
+        html = '<tr><td colspan="5">No Expense Details Added yet.</td></tr>';
+    }
+
+    $("#expenseTableBody").html(html);
+}
+
+
+        function getTotalExpenditure() {
+    var storageObject = localStorage.getItem('expenseStorage');
+    var storageObjectArr = JSON.parse(storageObject);
+    var spent = 0;
+
+    if (storageObject != null && storageObject !== undefined && storageObject !== '') {
+        if (storageObjectArr && storageObjectArr.length > 0) {
+            for (let i in storageObjectArr) {
+                spent += parseInt(storageObjectArr[i]['spent']) || 0;
+            }
+        }
+    }
+
+    $("#totalSpent").html(spent);
+}
+
+        function deleteExpense(index) {
+    var storageObject = localStorage.getItem('expenseStorage');
+    var storageObjectArr = JSON.parse(storageObject);
+
+    if (storageObjectArr && storageObjectArr.length > index) {
+        storageObjectArr.splice(index, 1);
+        localStorage.setItem("expenseStorage", JSON.stringify(storageObjectArr));
+        createTableFromJSON();
+        getTotalExpenditure();
+    }
+}
+    </script>
+</body>
+</html>
